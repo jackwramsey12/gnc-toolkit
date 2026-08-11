@@ -1,0 +1,18 @@
+Start testing: Aug 11 10:54 EDT
+----------------------------------------------------------
+1/1 Testing: clamp_test
+1/1 Test: clamp_test
+Command: "/Users/jackramsey/Projects/gnc-toolkit/build/test_clamp"
+Directory: /Users/jackramsey/Projects/gnc-toolkit/build
+"clamp_test" start time: Aug 11 10:54 EDT
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"clamp_test" end time: Aug 11 10:54 EDT
+"clamp_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Aug 11 10:54 EDT
