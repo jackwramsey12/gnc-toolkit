@@ -25,6 +25,12 @@ cd build && ctest
 
 There is no separate lint/format step configured in this repo.
 
+`gnc::math`'s fixed-size vector/matrix types (`Vector<N>`, `Matrix<Rows, Cols>`)
+are planned to be built on Eigen (see `docs/epics/epic-04-math-fixed-size-vector-matrix.md`),
+vendored via CMake `FetchContent` — the toolkit's first external dependency.
+Once that lands, the first `cmake -S . -B build` invocation will download
+Eigen; this is expected and not a sign of a broken build.
+
 ## Architecture
 
 - `include/gnc/` — public headers, organized by subsystem (currently just `math/`). Consumers include headers as `gnc/math/<name>.hpp`.

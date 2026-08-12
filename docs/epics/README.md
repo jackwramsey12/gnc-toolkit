@@ -31,6 +31,10 @@ open dependency, but only epic-03 spec 3 calls that out at the per-spec level;
 epic-01 and epic-02 are blocked in their entirety, including specs whose own
 specs-table "Depends on" column shows no entry (e.g. epic-02 spec 1
 `TrajectoryTarget`, which still needs `Vector<3>` per epic-02's EDD-2).
+epic-04 itself is now a thin integration layer — Eigen (vendored via CMake
+`FetchContent`) provides essentially everything, and `gnc::math::Vector<N>`/
+`Matrix<Rows,Cols>` are just type aliases over Eigen types, so this is
+expected to be quick to land relative to a from-scratch math library.
 
 **epic-03 specs 1–2 are the only work items with zero `gnc::math` dependency**
 and can be built/tested before or during epic-04, per epic-03's EDD-1
@@ -46,5 +50,13 @@ start until epic-04's specs 1–2 are actually complete, not just drafted.
 - **Error signaling:** all fallible operations across every epic return
   `std::optional<T>` — see epic-04 EDD-6, the canonical definition referenced
   by epic-01 EDD-3, epic-02 EDD-3, epic-03 EDD-2, and epic-05 EDD-5.
+  `gnc::math::safe_inverse()` (epic-04 spec 2) is the concrete instance
+  epic-01 depends on directly — Eigen's own `Matrix::inverse()` is unchecked
+  and must never be called where this convention applies.
 - **Namespace layout:** `gnc::<subsystem>`, headers under
   `include/gnc/<subsystem>/`, per CLAUDE.md and README's intended structure.
+- **External dependencies:** Eigen3 (header-only, vendored via CMake
+  `FetchContent`) is the toolkit's first and, for now, only external
+  dependency — introduced by epic-04, consumed by epic-01/02/03/05 only
+  through the `gnc::math::Vector<N>`/`Matrix<Rows,Cols>` aliases, never
+  referenced directly by name outside `gnc::math`.

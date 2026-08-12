@@ -1,87 +1,86 @@
-# Epic 04: Math — Fixed-Size Vector/Matrix Primitives
+# Epic 04: Math — Eigen Integration & Safe Inverse
 
 Status: Draft
 
 ## Goal
 
-Establish the fixed-size linear-algebra primitives that `gnc::math` is currently missing, so that epic-01 (navigation Kalman filter core), epic-02 (guidance apogee targeting), and epic-03 (control PID/actuator-limiting/state-space) can each resolve the open `gnc::math` dependency they were written against without pinning down. This epic delivers one `Vector<N>` type and one `Matrix<Rows, Cols>` type covering every operation those three epics named — `add`, `scale`, `dot`, `magnitude` (epic-02); `multiply`, `transpose`, `inverse`, `add`, `subtract` (epic-01); `multiply` (epic-03) — plus a square-matrix inverse that signals a singular input through a status value rather than crashing or silently corrupting state, matching epic-01's own error-handling policy for its predict/update steps. Nothing here is specific to navigation, guidance, or control; it is the shared numeric foundation all three sit on.
+Establish `gnc::math`'s fixed-size linear-algebra primitives — the open dependency epic-01 (navigation), epic-02 (guidance), epic-03 (control), and epic-05 (frames) each already named — by adopting Eigen rather than hand-rolling a `Vector<N>`/`Matrix<Rows, Cols>` type from scratch. Eigen already implements everything those epics need — construction, element access, `add`/`subtract`/`scale`, `dot`, `magnitude`/`normalize`, matrix-matrix and matrix-vector `multiply`, `transpose` — as mature, well-tested, fixed-size (no-heap-allocation) compile-time-dimensioned types. The one thing Eigen deliberately does *not* provide is what this toolkit's error-handling convention (EDD-6) requires: Eigen's own `Matrix::inverse()` does not check for singularity and will silently return garbage/Inf/NaN on a singular or ill-conditioned input. This epic's entire remaining scope is wiring Eigen into the build, defining the `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` aliases every other epic already references by name, and supplying the one missing piece: a `safe_inverse()` wrapper that closes that gap.
 
 ## Metadata
 
 ```markdown
 Subsystem: gnc::math
 Namespace path: include/gnc/math/
-Dependencies: none. This epic is itself the dependency epic-01, epic-02, and epic-03 each flagged as open and unresolved.
+Dependencies: Eigen3 (header-only C++ template library) — a build-system dependency, not a prior gnc-toolkit epic. Vendored via CMake FetchContent rather than requiring a system install, so `cmake -S . -B build && cmake --build build` keeps working with no prior setup, matching README's "approachable for students" goal.
 ```
 
 ## Specs Table
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Fixed-size Vector\<N\> | — | Draft |
-| 2 | Fixed-size Matrix\<Rows, Cols\> | Spec 1 (matrix-vector multiply) | Draft |
-| 3 | Square Matrix Inverse | Spec 2 | Draft |
+| 1 | Eigen Integration & Fixed-Size Type Aliases | — | Draft |
+| 2 | Safe Inverse | Spec 1 | Draft |
 
 Each spec must reach its definition of done using only specs already listed above it — no spec may require changes to a spec that comes before it in this table.
 
 ## Shared Design Decisions
 
-### EDD-1: Header-only templates, no `src/*.cpp` registration
-**Choice:** `Vector<N>` and `Matrix<Rows, Cols>` (and the free function `inverse()`) are implemented entirely in their headers under `include/gnc/math/`. There is no corresponding `.cpp` file added to the `add_library(gnc ...)` sources list in `CMakeLists.txt` for these three specs.
-**Why:** These types are templated on compile-time dimensions, so there is no fixed set of symbols a `.cpp` file could define — the CLAUDE.md "add the implementation under `src/`, register it in `add_library`" workflow assumes non-template code like `clamp`. Header-only is the standard C++ approach for fixed-size numeric templates (no heap allocation, dimensions known at compile time, full inlining). Each spec still gets its own `tests/test_<name>.cpp`, its own CMake test executable, and its own `add_test` entry — only the library-source-registration step is skipped.
-**Affects specs:** 1, 2, 3
+### EDD-1: Adopt Eigen instead of a hand-rolled `Vector<N>`/`Matrix<Rows, Cols>`
+**Choice:** `gnc::math`'s fixed-size vector/matrix support is built on Eigen (`Eigen::Matrix<double, N, 1>` for vectors, `Eigen::Matrix<double, Rows, Cols>` for matrices) rather than a toolkit-original type implementing the same operations from scratch.
+**Why:** A hand-rolled fixed-size linear-algebra type is a well-understood but nontrivial unit of work (storage layout, multiply/transpose correctness, numerical edge cases) that Eigen has already solved, tested, and optimized far beyond what a first implementation here would achieve. Building it from scratch would spend this epic's effort re-deriving something Eigen gives for free, with no toolkit-specific requirement that justifies the reimplementation. The only genuine gap between Eigen and what epic-01's EDD-3 (and this toolkit's EDD-6) requires is checked-singularity inverse — see EDD-6 below — which is a small, contained wrapper, not a reason to avoid Eigen for everything else.
+**Affects specs:** 1, 2
 
-### EDD-2: `double` scalar only, dimensions as template parameters
-**Choice:** `Vector<N>` and `Matrix<Rows, Cols>` are templated on dimension(s) only; the underlying scalar is always `double`, not a template parameter.
-**Why:** Matches `gnc::math::clamp`'s existing convention and the explicit choice epic-03's EDD-2 already made ("matching `gnc::math::clamp`'s existing convention rather than introducing a scalar-type template parameter"). Fixed compile-time dimensions give no-heap-allocation fixed-size storage, consistent with epic-01 EDD-2's flight-software-prototyping rationale, which explicitly says this epic "must honor" that fixed-size shape.
-**Affects specs:** 1, 2, 3
+### EDD-2: `double` scalar only, fixed compile-time dimensions
+**Choice:** `gnc::math::Vector<N>` and `gnc::math::Matrix<Rows, Cols>` are aliases over Eigen's fixed-size, `double`-scalar types (`Eigen::Matrix<double, N, 1>` / `Eigen::Matrix<double, Rows, Cols>`), never Eigen's dynamically-sized (`Eigen::MatrixXd`-style) types.
+**Why:** Matches `gnc::math::clamp`'s existing `double`-only convention and the explicit choice epic-03's EDD-2 already made. Fixed compile-time dimensions give no-heap-allocation storage, satisfying epic-01 EDD-2's flight-software-prototyping rationale — Eigen's fixed-size types already guarantee this; using its dynamic types instead would silently reintroduce the heap allocation epic-01 explicitly ruled out.
+**Affects specs:** 1, 2
 
-### EDD-3: `inverse()` returns `std::optional<Matrix<N, N>>`, never asserts or throws
-**Choice:** The square-matrix inverse is a free function returning `std::optional<Matrix<N, N>>`, yielding `std::nullopt` on a singular or numerically ill-conditioned input rather than calling `assert()` or throwing.
-**Why:** Directly serves epic-01 EDD-3, which requires the Kalman filter's `predict()`/`update()` to signal a singular-covariance condition through a checkable status/optional return rather than crashing or producing silent garbage — that guarantee is only possible if the `inverse()` this epic supplies already exposes failure the same way instead of asserting (a release-mode no-op) or throwing (incompatible with `-fno-exceptions` embedded targets, per epic-01's own reasoning).
-**Affects specs:** 3
+### EDD-3: `Vector<N>`/`Matrix<Rows, Cols>` are type aliases, not wrapper classes — header-only, no `src/*.cpp` registration
+**Choice:** `gnc::math::Vector<N>` and `gnc::math::Matrix<Rows, Cols>` are `using` aliases directly over the corresponding Eigen type (e.g. `template<int N> using Vector = Eigen::Matrix<double, N, 1>;`), not a toolkit-defined class that wraps or forwards to Eigen. Every Eigen operator/method (`+`, `-`, `*`, `.dot()`, `.norm()`, `.normalize()`/`.normalized()`, `.transpose()`, etc.) is therefore used directly through the alias with no forwarding boilerplate. Both the aliases and `safe_inverse()` (spec 2) live entirely in headers under `include/gnc/math/`; there is no corresponding `.cpp` file added to `add_library(gnc ...)` in `CMakeLists.txt`.
+**Why:** A wrapper class would need to re-expose every Eigen operation this toolkit uses, adding forwarding code that can drift out of sync with Eigen's actual API for no behavioral benefit — the whole point of EDD-1 is to stop reimplementing what Eigen already provides. Aliasing directly also means the type name every other epic already references (`gnc::math::Vector<N>`, `gnc::math::Matrix<Rows, Cols>`) resolves to something real without those epics needing any changes. These are templated on compile-time dimensions, so — per CLAUDE.md's noted exception — there is no fixed set of symbols a `.cpp` file could define; header-only is the only sensible structure.
+**Affects specs:** 1, 2
 
-### EDD-4: One generic `Vector<N>`, reused for both 3D and N-dimensional state use
-**Choice:** There is a single `Vector<N>` template, not a separate specialized 3D vector type. Guidance's 3D position/velocity state (epic-02) and navigation/control's N-dimensional filter/controller state (epic-01, epic-03) both use `Vector<N>` with `N` fixed at the call site (`Vector<3>`, `Vector<6>`, etc.).
-**Why:** Avoids maintaining two parallel vector types with duplicated `add`/`scale`/`dot`/`magnitude` implementations, and avoids a future rework if a consumer needs an operation on both a 3D vector and a larger state vector. `N` as a template parameter already gives epic-02 its 3D case for free.
+### EDD-4: One generic `Vector<N>` alias, reused for both 3D and N-dimensional state use
+**Choice:** There is a single `Vector<N>` alias, not a separate specialized 3D vector type. Guidance's 3D position/velocity state (epic-02) and navigation/control's N-dimensional filter/controller state (epic-01, epic-03) both use `Vector<N>` with `N` fixed at the call site (`Vector<3>`, `Vector<6>`, etc.).
+**Why:** Avoids maintaining a second parallel vector type. `N` as a template parameter already gives epic-02 its 3D case for free, exactly as before — this decision is unaffected by the switch from a hand-rolled type to an Eigen alias.
 **Affects specs:** 1
 
-### EDD-5: `Matrix<Rows, Cols>` is general, not square-only; inversion alone is square-restricted
-**Choice:** `Matrix<Rows, Cols>` supports rectangular shapes for construction, `add`, `scale`, `multiply`, and `transpose`. Only `inverse()` (spec 3) is restricted to `Matrix<N, N>`, enforced at compile time (e.g. via `static_assert` or a template constraint), rather than making the whole `Matrix` type square-only.
-**Why:** epic-01's Kalman filter needs a measurement Jacobian `H` that is `measurement_dim × state_dim` — generally non-square — for its `multiply` and `transpose` operations. Restricting `Matrix` itself to square shapes would force epic-01 to invent its own rectangular type later, reopening a "finished" spec. Confining the square restriction to `inverse()` alone keeps the general type usable everywhere multiply/transpose is needed while still making a rectangular matrix passed to `inverse()` a compile error, not a runtime one.
-**Affects specs:** 2, 3
+### EDD-5: `Matrix<Rows, Cols>` is general, not square-only; `safe_inverse()` alone is square-restricted
+**Choice:** `gnc::math::Matrix<Rows, Cols>` supports rectangular shapes for every Eigen operation it exposes (construction, `add`, `scale`, `multiply`, `transpose`). Only `safe_inverse()` (spec 2) is restricted to `Matrix<N, N>`, enforced at compile time — Eigen itself already `static_assert`s that its own `.inverse()` is only callable on a square compile-time shape, so `safe_inverse()` inherits that restriction directly rather than re-implementing it.
+**Why:** epic-01's Kalman filter needs a measurement Jacobian `H` that is `measurement_dim × state_dim` — generally non-square — for its `multiply` and `transpose` operations. Restricting `Matrix` itself to square shapes would force epic-01 to invent its own rectangular type. Confining the square restriction to `safe_inverse()` alone keeps the general alias usable everywhere multiply/transpose is needed while still making a rectangular matrix passed to `safe_inverse()` a compile error, not a runtime one.
+**Affects specs:** 1, 2
 
-### EDD-6: Canonical error-signaling shape for the whole toolkit — `std::optional<T>`
-**Choice:** `inverse()`'s `std::optional<Matrix<N, N>>` (EDD-3) is not just this epic's local choice — it is the canonical shape for every fallible operation across every `gnc-toolkit` epic. Concretely: a fallible function returns `std::optional<T>`, where `T` is the plain result type (a scalar, `Vector<N>`, `Matrix<Rows,Cols>`, an enum command value, etc.) for the common case, or a small named result struct when the success case needs to carry more than one value (e.g. a bounded output *and* a constraint-direction indicator, as epic-03's actuator limiter needs). `std::nullopt` uniformly signals the degenerate/failure case. No spec introduces its own enum-based status code, an out-parameter style API, or a bespoke `Result<T, E>` type instead.
-**Why:** Epic-01 EDD-3, epic-02 EDD-3, epic-03 EDD-2, and epic-05 EDD-5 each independently arrived at "a status- or `std::optional`-style result" for the same reason (`assert()` is a release-mode no-op; exceptions conflict with `-fno-exceptions` embedded targets) but none of them commits to a concrete shape. Left unresolved, five independently-written specs across four subsystems could each invent a different concrete return shape while still technically satisfying their epic's EDD — producing a public API that is inconsistent from one namespace to the next for no reason other than which spec was written first. Since this epic already has to commit to a concrete shape for `inverse()` regardless, promoting that shape to the toolkit-wide convention costs nothing extra here and removes the ambiguity for every later epic.
-**Affects specs:** 1, 2, 3 (and, by reference, epic-01 EDD-3, epic-02 EDD-3, epic-03 EDD-2, epic-05 EDD-5)
+### EDD-6: `safe_inverse()` returns `std::optional<Matrix<N, N>>`, never asserts, throws, or silently returns garbage — the toolkit-wide canonical error-signaling shape
+**Choice:** `gnc::math::safe_inverse(const Matrix<N, N>&)` is a free function returning `std::optional<Matrix<N, N>>`: it checks invertibility (e.g. via `Eigen::FullPivLU::isInvertible()` against a documented numerical threshold) before computing, yielding `std::nullopt` on a singular or numerically ill-conditioned input rather than calling Eigen's raw `.inverse()` unchecked. This `std::optional<T>` shape (where `T` is a scalar/vector/matrix result, or a small named result struct when a function's success case must carry more than one value) is the canonical fallible-return shape for the entire `gnc-toolkit`, referenced as such by epic-01 EDD-3, epic-02 EDD-3, epic-03 EDD-2, and epic-05 EDD-5.
+**Why:** Eigen's own `.inverse()` is deliberately unchecked for performance and will silently produce garbage/Inf/NaN on a singular input — this is the one gap EDD-1 flagged between "use Eigen directly" and this toolkit's own error-handling policy. epic-01's `predict()`/`update()` require exactly this checkable failure signal for a non-invertible innovation covariance (its EDD-3), so `safe_inverse()` closing that gap is what makes "use Eigen directly for everything else" viable at all instead of requiring every consumer to independently wrap `.inverse()` themselves. Committing to a single concrete shape here — rather than leaving each epic to invent its own — is what keeps `gnc::navigation`, `gnc::guidance`, `gnc::control`, and `gnc::frames` consistent with each other.
+**Affects specs:** 2 (and, by reference, epic-01 EDD-3, epic-02 EDD-3, epic-03 EDD-2, epic-05 EDD-5)
 
 ## Scope Boundary
 
 **In scope:**
-- `Vector<N>`: construction, element access, `add`, `subtract`, `scale`, `dot`, `magnitude`, `normalize`.
-- `Matrix<Rows, Cols>`: construction, element access, `add`, `subtract`, `scale`, matrix-matrix `multiply`, matrix-vector `multiply` (against `Vector<Cols>`), `transpose`.
-- Square-matrix `inverse()` as a free function over `Matrix<N, N>`, returning `std::optional<Matrix<N, N>>`.
+- CMake integration: vendor Eigen3 via `FetchContent`, make its headers available to the `gnc` target and its consumers.
+- `gnc::math::Vector<N>` and `gnc::math::Matrix<Rows, Cols>`: type aliases over Eigen's fixed-size `double` types, plus tests exercising `add`, `subtract`, `scale`, `dot`, `magnitude`, `normalize`, matrix-matrix `multiply`, matrix-vector `multiply`, and `transpose` — every operation named as a dependency by epic-01, epic-02, epic-03, and epic-05.
+- `safe_inverse()`: a free function over `Matrix<N, N>` returning `std::optional<Matrix<N, N>>`, restricted to square shapes at compile time.
 
 **Out of scope (deferred):**
-- Rotation representations (quaternion, DCM, Euler angles) and any frame-transformation math — reason: belongs to the `gnc::frames` epic named in README's intended structure, not `gnc::math`.
-- `float` or other scalar-type support (templating on scalar type) — reason: epic-03 already chose `double`-only over this for the codebase; revisit only if a concrete consumer needs it.
-- Eigenvalues/eigenvectors, SVD, QR/Cholesky decomposition, or any decomposition beyond what `inverse()` needs internally — reason: no epic currently names a need for these; adding them speculatively risks unused surface area.
-- Dynamically-sized (heap-allocated) vectors or matrices — reason: conflicts directly with epic-01 EDD-2's no-heap-allocation, fixed-size rationale that this epic is required to honor.
-- Performance work (SIMD, cache-blocking, expression templates) — reason: premature before any consumer spec exists to profile against; the dimensions involved (rocket state vectors, small gain matrices) are small enough that a straightforward implementation is expected to be adequate.
+- A hand-rolled `Vector<N>`/`Matrix<Rows, Cols>` implementation — reason: superseded by EDD-1; Eigen already provides this.
+- Rotation representations (quaternion, DCM, Euler angles) and frame-transformation math — reason: belongs to `gnc::frames` (epic-05), which uses `gnc::math::Vector<3>`/`Matrix<3, 3>` as its storage but builds its own attitude types on top.
+- `float` or other scalar-type support — reason: epic-03 already chose `double`-only over this; revisit only if a concrete consumer needs it.
+- Eigen features this toolkit has no named consumer for (eigenvalues/eigenvectors, SVD, QR/Cholesky decomposition, sparse matrices, dynamically-sized matrices) — reason: Eigen provides these already if a future spec needs them; this epic only establishes the fixed-size aliases and `safe_inverse()`, not a curated re-export of Eigen's full surface.
+- Performance work (SIMD tuning, cache-blocking, expression-template profiling) — reason: Eigen already handles this internally for the operations in scope; no consumer spec exists yet to profile against.
 
 ## Acceptance Criteria
 
-- A `Vector<3>` can be constructed and used for `add`, `scale`, `dot`, and `magnitude`/`normalize`, matching hand-computed results within a defined tolerance — directly exercising what epic-02's guidance specs need.
-- A `Matrix<Rows, Cols>` can be multiplied against a `Vector<Cols>` and against a `Matrix<Cols, Other>`, and transposed, matching hand-computed results within a defined tolerance — directly exercising what epic-01's Kalman filter and epic-03's state-space controller need.
-- `inverse()` on a known-invertible `Matrix<N, N>` returns a value matching the hand-computed inverse within a defined tolerance; `inverse()` on a deliberately singular `Matrix<N, N>` returns `std::nullopt` rather than asserting, throwing, or returning garbage.
-- Passing a non-square `Matrix<Rows, Cols>` to `inverse()` fails to compile, not fails at runtime.
-- Every primitive named as a dependency in epic-01, epic-02, and epic-03's "Dependencies" lines (`multiply`, `transpose`, `inverse`, `add`, `subtract`, `scale`, `dot`, `magnitude`) exists in this epic's delivered API without any consuming epic needing to locally stub or redefine it.
+- `cmake -S . -B build && cmake --build build` succeeds with no manual Eigen install step, on a machine with only a standard C++17 toolchain and CMake present.
+- A `gnc::math::Vector<3>` can be constructed and used for `add`, `scale`, `dot`, and `magnitude`/`normalize`, matching hand-computed results within a defined tolerance — directly exercising what epic-02's guidance specs need.
+- A `gnc::math::Matrix<Rows, Cols>` can be multiplied against a `Vector<Cols>` and against a `Matrix<Cols, Other>`, and transposed, matching hand-computed results within a defined tolerance — directly exercising what epic-01's Kalman filter and epic-03's state-space controller need.
+- `safe_inverse()` on a known-invertible `Matrix<N, N>` returns a value matching the hand-computed inverse within a defined tolerance; `safe_inverse()` on a deliberately singular `Matrix<N, N>` returns `std::nullopt` rather than asserting, throwing, or returning garbage.
+- Passing a non-square `Matrix<Rows, Cols>` to `safe_inverse()` fails to compile, not fails at runtime.
+- Every primitive named as a dependency in epic-01, epic-02, and epic-03's "Dependencies" lines (`multiply`, `transpose`, `safe_inverse`, `add`, `subtract`, `scale`, `dot`, `magnitude`) exists in this epic's delivered API without any consuming epic needing to locally stub or redefine it.
 
 ## Risks & Open Questions
 
-- This epic's header-only approach (EDD-1) deviates from the literal "add the implementation under `src/`, register it in `add_library`" step in CLAUDE.md's "adding a new unit" workflow. CLAUDE.md may need a follow-up note once this epic is approved, so future contributors don't treat the deviation as an oversight.
-- The internal storage layout for `Matrix<Rows, Cols>` (e.g. nested `std::array<std::array<double, Cols>, Rows>` vs. a flat `std::array<double, Rows * Cols>`) is left to spec 2 to decide.
-- The concrete inversion algorithm (Gauss-Jordan elimination, LU decomposition, or cofactor expansion) and the numerical threshold used to classify a matrix as "singular" are left to spec 3 to decide; dimensions in practice are expected to be small (rocket state/measurement dimensions, roughly N ≤ 6–10).
-- Whether `normalize()` mutates `Vector<N>` in place or returns a new normalized `Vector<N>` is left to spec 1 to decide. epic-05's Quaternion (a separate type, not a `Vector<N>` wrapper) also has a `normalize()` operation in its own scope — spec 1 here should decide this convention with an eye toward epic-05 landing the same choice for `Quaternion::normalize()`, so the two don't silently diverge (mutate-in-place vs. return-new) the way epic-05 already flags as a risk for its own quaternion component-order choice.
-- Once specs land, epic-01/02/03's own "Dependencies" lines still name the primitives only abstractly (not this epic's concrete API) — updating those epics to point at the concrete `Vector`/`Matrix` API this epic delivers is follow-up work outside this epic's own scope.
+- This is the first external (non-toolkit) dependency in `gnc-toolkit`. `FetchContent` avoids a system-install requirement, but it does mean the first `cmake -S . -B build` invocation downloads Eigen — worth a one-line README/CLAUDE.md note (see CLAUDE.md) so this isn't mistaken for a broken build on a machine without network access.
+- The numerical threshold `safe_inverse()` uses to classify a matrix as "singular enough to fail" (via `Eigen::FullPivLU` or a determinant-based check) is left to spec 2 to decide concretely; dimensions in practice are expected to be small (rocket state/measurement dimensions, roughly N ≤ 6–10).
+- `Vector<N>`'s `normalize()`/`normalized()` question that a hand-rolled type would have had to decide (mutate-in-place vs. return-new) is resolved for free: Eigen provides both (`.normalize()` in-place, `.normalized()` returning a new vector), so `gnc::math::Vector<N>` inherits both with no separate decision needed here. epic-05's `Quaternion` (a distinct type, not a `Vector<N>` alias) still makes its own `normalize()` convention choice independently; since both conventions are available on `Vector<N>`, `Quaternion` can pick either without creating an inconsistency.
+- Because `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` resolve to the same names epic-01, epic-02, epic-03, and epic-05 already reference, those epics need little to no follow-up once this epic lands — the one exception is epic-01, which specifically calls out `safe_inverse()` (not Eigen's raw `Matrix::inverse()`) as the function it depends on, since only `safe_inverse()` provides the checkable failure signal its own EDD-3 requires.
