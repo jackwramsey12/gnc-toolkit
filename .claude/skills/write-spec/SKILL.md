@@ -96,6 +96,8 @@ Wait for answers before proceeding.
 
 Use this structure:
 
+**Header:** Start the file with `# [Title]`, then a `Status: Draft` line on its own, mirroring the epic doc convention (`docs/epics/epic-NN-*.md`). The `implement` skill reads this field to confirm a spec is approved before writing code against it — update it by hand to `Status: Approved` once review is complete.
+
 **Problem:** One paragraph — what we're building and why, not how. If part of an epic, reference it by path and title.
 
 **Design Decisions:** Every non-obvious choice, explicit:
@@ -162,7 +164,7 @@ Parent epic: [path or "standalone"]
 Design decisions: [count]
 Acceptance criteria: [count]
 
-Ready for review. Mark as 'Approved' after review, before implementing.
+Ready for review. Change the file's `Status:` line to `Approved` after review, before running /implement.
 ```
 
 ### Step 8: Optional GitHub Issue (best-effort)
