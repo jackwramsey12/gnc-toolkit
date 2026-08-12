@@ -37,4 +37,12 @@ When adding a new unit (e.g. a new math function):
 2. Add the implementation under `src/`, and register it in the `add_library(gnc ...)` sources list in `CMakeLists.txt`.
 3. Add a corresponding `tests/test_<name>.cpp` using `assert()`, then register it as both an executable and a CTest `add_test` entry in `CMakeLists.txt`, mirroring the existing `test_clamp` pattern.
 
+**Exception — compile-time-dimensioned templates:** types templated on a
+compile-time dimension (e.g. `gnc::math::Vector<N>`, `Matrix<Rows, Cols>`)
+have no fixed set of symbols a `.cpp` file could define, so they are
+header-only under `include/gnc/<subsystem>/` and skip step 2 entirely — there
+is no corresponding `src/*.cpp` file or `add_library` registration. They
+still get a `tests/test_<name>.cpp`, a CMake test executable, and an
+`add_test` entry per step 3.
+
 All code lives in the `gnc::<subsystem>` namespace (e.g. `gnc::math`).
