@@ -1,6 +1,0 @@
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/gnc.dir
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/gnc_example.dir
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/test_clamp.dir
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/test.dir
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/edit_cache.dir
-/Users/jackramsey/Projects/gnc-toolkit/build/CMakeFiles/rebuild_cache.dir

@@ -1,1 +1,0 @@
-/usr/bin/c++  -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/gnc_example.dir/examples/basic_usage.cpp.o -o gnc_example  libgnc.a

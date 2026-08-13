@@ -1,2 +1,0 @@
-/usr/bin/ar qc libgnc.a CMakeFiles/gnc.dir/src/clamp.cpp.o
-/usr/bin/ranlib libgnc.a
