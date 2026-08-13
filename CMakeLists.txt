@@ -85,3 +85,19 @@ add_test(
     NAME linalg_test
     COMMAND test_linalg
 )
+
+add_executable(
+    test_safe_inverse
+    tests/test_safe_inverse.cpp
+)
+
+target_link_libraries(
+    test_safe_inverse
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME safe_inverse_test
+    COMMAND test_safe_inverse
+)
