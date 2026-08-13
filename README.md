@@ -87,6 +87,7 @@ Planned areas of development include:
 - guidance and trajectory generation
 - control methods such as PID and state-space approaches
 - additional examples and tests
+- longer-term, possible extension toward orbital-mechanics-grade guidance and frames (e.g. non-constant gravity, high-precision ECI, burn/ascent guidance) — not currently in scope; see `docs/epics/epic-02-guidance-apogee-targeting.md`'s Risks & Open Questions for what that would take
 
 This repository is a work in progress, and the API and module layout may evolve as the toolkit matures.
 
