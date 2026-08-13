@@ -10,6 +10,20 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include(FetchContent)
+
+set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(EIGEN_BUILD_PKGCONFIG OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    eigen
+    GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+    GIT_TAG 3.4.0
+)
+
+FetchContent_MakeAvailable(eigen)
+
 add_library(
     gnc
     src/clamp.cpp
@@ -19,6 +33,12 @@ target_include_directories(
     gnc
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(
+    gnc
+    PUBLIC
+        Eigen3::Eigen
 )
 
 add_executable(
@@ -48,4 +68,20 @@ target_link_libraries(
 add_test(
     NAME clamp_test
     COMMAND test_clamp
+)
+
+add_executable(
+    test_linalg
+    tests/test_linalg.cpp
+)
+
+target_link_libraries(
+    test_linalg
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME linalg_test
+    COMMAND test_linalg
 )
