@@ -117,3 +117,19 @@ add_test(
     NAME kalman_filter_test
     COMMAND test_kalman_filter
 )
+
+add_executable(
+    test_extended_kalman_filter
+    tests/test_extended_kalman_filter.cpp
+)
+
+target_link_libraries(
+    test_extended_kalman_filter
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME extended_kalman_filter_test
+    COMMAND test_extended_kalman_filter
+)

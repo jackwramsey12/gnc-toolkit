@@ -1,6 +1,6 @@
 # Generic Extended Kalman Filter Core
 
-Status: Draft
+Status: Approved
 
 ## Problem
 
