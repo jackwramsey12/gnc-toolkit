@@ -28,6 +28,7 @@ add_library(
     gnc
     src/clamp.cpp
     src/quaternion.cpp
+    src/dcm.cpp
 )
 
 target_include_directories(
@@ -149,4 +150,20 @@ target_link_libraries(
 add_test(
     NAME quaternion_test
     COMMAND test_quaternion
+)
+
+add_executable(
+    test_dcm
+    tests/test_dcm.cpp
+)
+
+target_link_libraries(
+    test_dcm
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME dcm_test
+    COMMAND test_dcm
 )
