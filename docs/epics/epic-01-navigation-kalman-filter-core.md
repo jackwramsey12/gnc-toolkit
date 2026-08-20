@@ -1,6 +1,6 @@
 # Epic 01: Navigation — Generic Kalman Filter Core
 
-Status: Draft
+Status: Approved
 
 ## Goal
 

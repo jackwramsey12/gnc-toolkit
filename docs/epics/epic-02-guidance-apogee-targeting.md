@@ -1,6 +1,6 @@
 # Epic 02: Guidance — Trajectory Targets & Apogee Prediction
 
-Status: Draft
+Status: Approved
 
 ## Goal
 

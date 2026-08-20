@@ -1,6 +1,6 @@
 # Epic 05: Frames — Rotations and Reference Frames
 
-Status: Draft
+Status: Approved
 
 ## Goal
 
@@ -69,7 +69,7 @@ Each spec must reach its definition of done using only specs already listed abov
 
 **In scope:**
 - Quaternion type: construction, normalize, conjugate, compose (Hamilton product), rotate a `Vector<3>`.
-- DCM type/operations over `Matrix<3,3>`: construction (identity, axis-angle), compose, rotate a `Vector<3>`, orthonormality check.
+- DCM type/operations over `Matrix<3,3>`: construction (identity, axis-angle), compose, rotate a `Vector<3>`, orthonormality check, inverse (added retroactively per spec 2 DD-6, needed by spec 5's Body↔NED reverse transform).
 - Quaternion ↔ DCM conversion.
 - Euler angle (3-2-1 aerospace) ↔ Quaternion/DCM conversion.
 - Body ↔ NED local-tangent-plane attitude transform.
