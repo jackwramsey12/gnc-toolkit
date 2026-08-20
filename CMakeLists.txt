@@ -27,6 +27,7 @@ FetchContent_MakeAvailable(eigen)
 add_library(
     gnc
     src/clamp.cpp
+    src/quaternion.cpp
 )
 
 target_include_directories(
@@ -132,4 +133,20 @@ target_link_libraries(
 add_test(
     NAME extended_kalman_filter_test
     COMMAND test_extended_kalman_filter
+)
+
+add_executable(
+    test_quaternion
+    tests/test_quaternion.cpp
+)
+
+target_link_libraries(
+    test_quaternion
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME quaternion_test
+    COMMAND test_quaternion
 )
