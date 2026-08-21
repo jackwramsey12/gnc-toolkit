@@ -29,6 +29,9 @@ add_library(
     src/clamp.cpp
     src/quaternion.cpp
     src/dcm.cpp
+    src/quaternion_dcm.cpp
+    src/euler_angles.cpp
+    src/euler_conversions.cpp
 )
 
 target_include_directories(
@@ -166,4 +169,52 @@ target_link_libraries(
 add_test(
     NAME dcm_test
     COMMAND test_dcm
+)
+
+add_executable(
+    test_quaternion_dcm
+    tests/test_quaternion_dcm.cpp
+)
+
+target_link_libraries(
+    test_quaternion_dcm
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME quaternion_dcm_test
+    COMMAND test_quaternion_dcm
+)
+
+add_executable(
+    test_euler_angles
+    tests/test_euler_angles.cpp
+)
+
+target_link_libraries(
+    test_euler_angles
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME euler_angles_test
+    COMMAND test_euler_angles
+)
+
+add_executable(
+    test_euler_conversions
+    tests/test_euler_conversions.cpp
+)
+
+target_link_libraries(
+    test_euler_conversions
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME euler_conversions_test
+    COMMAND test_euler_conversions
 )
