@@ -32,6 +32,7 @@ add_library(
     src/quaternion_dcm.cpp
     src/euler_angles.cpp
     src/euler_conversions.cpp
+    src/body_ned.cpp
 )
 
 target_include_directories(
@@ -217,4 +218,20 @@ target_link_libraries(
 add_test(
     NAME euler_conversions_test
     COMMAND test_euler_conversions
+)
+
+add_executable(
+    test_body_ned
+    tests/test_body_ned.cpp
+)
+
+target_link_libraries(
+    test_body_ned
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME body_ned_test
+    COMMAND test_body_ned
 )
