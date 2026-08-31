@@ -2,3 +2,4 @@
 /intellum_claude/
 .claude/settings.local.json
 /build/
+/.cache/
