@@ -3,7 +3,7 @@
 Reviewer: Claude Code (clean context: yes — this session was opened fresh for `/review`, with no prior turns writing the spec or implementation)
 Date: 2026-08-13
 Spec: docs/specs/epic-04-math-fixed-size-vector-matrix/02-safe-inverse.md
-Code: working tree changes — `include/gnc/math/safe_inverse.hpp`, `tests/test_safe_inverse.cpp`, `CMakeLists.txt` (safe_inverse test registration), `docs/decisions/02-safe-inverse-decisions.md`
+Code: working tree changes — `include/gnc/math/safe_inverse.hpp`, `tests/test_safe_inverse.cpp`, `CMakeLists.txt` (safe_inverse test registration), `docs/decisions/epic-04-spec-02-safe-inverse-decisions.md`
 Build: PASS (clean rebuild of `test_safe_inverse`, no warnings)
 CTest: 3 passed / 0 failed / 3 total
 

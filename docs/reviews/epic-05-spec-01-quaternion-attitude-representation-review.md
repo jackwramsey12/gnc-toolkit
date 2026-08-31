@@ -42,7 +42,7 @@ CTest: 6 passed / 0 failed / 6 total (quaternion_test: Passed)
 
 No fixes required. Two minor, non-blocking observations for future specs (not deductions beyond what's scored above):
 - `CMakeLists.txt` still lacks a trailing newline at EOF — pre-existing from before this change (confirmed via `git show HEAD:CMakeLists.txt`), not introduced by this diff, so not counted against this spec.
-- `docs/decisions/01-quaternion-attitude-representation-decisions.md` currently contains only the header (spec path + start timestamp) with no logged entries — harmless since the spec file itself already documents DD-1 through DD-6 in full, but worth populating in future specs if the decisions log is meant to capture in-flight reasoning separately from the final spec.
+- `docs/decisions/epic-05-spec-01-quaternion-attitude-representation-decisions.md` currently contains only the header (spec path + start timestamp) with no logged entries — harmless since the spec file itself already documents DD-1 through DD-6 in full, but worth populating in future specs if the decisions log is meant to capture in-flight reasoning separately from the final spec.
 
 ## Acceptance Criteria Checklist
 | Criterion | Status |

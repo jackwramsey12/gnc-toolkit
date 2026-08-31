@@ -57,5 +57,7 @@ All code lives in the `gnc::<subsystem>` namespace (e.g. `gnc::math`).
 
 - `docs/epics/epic-NN-<name>.md` — one file per epic.
 - `docs/specs/epic-NN-<name>/NN-<name>.md` — one file per spec, in a directory scoped to its epic, numbered within that epic (no epic prefix needed on the filename itself since the directory already scopes it).
-- `docs/decisions/NN-<name>-decisions.md` — one per spec, matching the spec's own `NN-<name>` numbering (not epic-prefixed; numbers repeat across epics, which is expected here).
-- `docs/reviews/epic-NN-spec-NN-<name>-review.md` — one per spec review. Unlike specs and decisions, this directory is flat across all epics, so review filenames **must** be prefixed with both the epic and spec number (`epic-NN-spec-NN-...`) to avoid collisions — e.g. `epic-05-spec-07-ecef-eci-transform-review.md`. Do not drop the epic prefix even for a spec's first review.
+- `docs/decisions/epic-NN-spec-NN-<name>-decisions.md` — one per spec.
+- `docs/reviews/epic-NN-spec-NN-<name>-review.md` — one per spec review.
+
+`docs/decisions/` and `docs/reviews/` are both flat across all epics (unlike `docs/specs/`, which is subdivided into per-epic directories), so filenames in these two **must** be prefixed with both the epic and spec number (`epic-NN-spec-NN-...`) to avoid collisions — e.g. `epic-05-spec-07-ecef-eci-transform-review.md`. Do not drop the epic prefix even for a spec's first decisions log or review.

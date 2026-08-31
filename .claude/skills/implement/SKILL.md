@@ -65,7 +65,7 @@ Wait for a response. If the engineer corrects you, revise the plan and reconfirm
 
 ## Step 2: Start the Decision Log
 
-Before writing any code, create `docs/decisions/[spec-slug]-decisions.md` (same slug as the spec file). Start it with just a header:
+Before writing any code, create `docs/decisions/epic-NN-spec-NN-[spec-slug]-decisions.md`, using the epic and spec numbers from the spec's path (e.g. `docs/specs/epic-05-frames-rotations-and-reference-frames/07-ecef-eci-transform.md` → `docs/decisions/epic-05-spec-07-ecef-eci-transform-decisions.md`). `docs/decisions/` is flat across all epics, so the epic prefix is required even though the spec-local number alone matches the spec file's own name — do not drop it. Start the file with just a header:
 
 ```markdown
 # Decisions: [Spec Title]
@@ -169,7 +169,7 @@ When the work is complete:
 |---|---|---|
 | AC-1: ... | tests/test_X.cpp:L | src/X.cpp:L |
 
-**Decision log:** docs/decisions/[spec-slug]-decisions.md ([N] D entries, [N] AMEND entries)
+**Decision log:** docs/decisions/epic-NN-spec-NN-[spec-slug]-decisions.md ([N] D entries, [N] AMEND entries)
 
 **Build:** [PASS/FAIL]
 **CTest:** [N passed / M failed / total]

@@ -45,7 +45,7 @@ CTest: 7 passed / 0 failed / 7 total (dcm_test: Passed)
 
 No fixes required. Implementation is a faithful, complete translation of the spec's design decisions and implementation notes, with full test coverage of every acceptance criterion and testing requirement, and a clean build/test run.
 
-One process note, not a scoring issue: `docs/decisions/02-dcm-rotation-matrix-attitude-representation-decisions.md` contains only the header (spec path + start timestamp) with no logged entries — consistent with an implementation that required no deviations from spec, but worth confirming that's the intended empty state for this decision-log convention.
+One process note, not a scoring issue: `docs/decisions/epic-05-spec-02-dcm-rotation-matrix-attitude-representation-decisions.md` contains only the header (spec path + start timestamp) with no logged entries — consistent with an implementation that required no deviations from spec, but worth confirming that's the intended empty state for this decision-log convention.
 
 ## Acceptance Criteria Checklist
 

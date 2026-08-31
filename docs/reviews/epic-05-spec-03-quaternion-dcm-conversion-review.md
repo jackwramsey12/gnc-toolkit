@@ -40,7 +40,7 @@ CTest: 8 passed / 0 failed / 8 total
 ## Verdict
 **APPROVED**
 
-One minor, non-blocking observation: the decision log at `docs/decisions/03-quaternion-dcm-conversion-decisions.md` contains only the header (no logged deviations). Given the spec's Technical Approach includes near-literal pseudocode, an empty log is consistent with a faithful, deviation-free implementation rather than a sign the log was skipped — but worth eyeballing if the implement step is expected to always append at least a closing entry.
+One minor, non-blocking observation: the decision log at `docs/decisions/epic-05-spec-03-quaternion-dcm-conversion-decisions.md` contains only the header (no logged deviations). Given the spec's Technical Approach includes near-literal pseudocode, an empty log is consistent with a faithful, deviation-free implementation rather than a sign the log was skipped — but worth eyeballing if the implement step is expected to always append at least a closing entry.
 
 ## Acceptance Criteria Checklist
 | Criterion | Status |
