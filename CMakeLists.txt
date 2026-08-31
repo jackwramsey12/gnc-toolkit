@@ -35,6 +35,7 @@ add_library(
     src/body_ned.cpp
     src/geodetic.cpp
     src/ned_ecef.cpp
+    src/ecef_eci.cpp
 )
 
 target_include_directories(
@@ -268,4 +269,20 @@ target_link_libraries(
 add_test(
     NAME ned_ecef_test
     COMMAND test_ned_ecef
+)
+
+add_executable(
+    test_ecef_eci
+    tests/test_ecef_eci.cpp
+)
+
+target_link_libraries(
+    test_ecef_eci
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME ecef_eci_test
+    COMMAND test_ecef_eci
 )
