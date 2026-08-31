@@ -159,4 +159,4 @@ CTest: [N passed / M failed / total]
 3. **Every failing acceptance criterion gets called out individually**, not folded into a general note.
 4. **Actually run the build and CTest** — don't assume from reading the code that it compiles or passes.
 5. **If the spec itself was vague or untestable, say so.** That's useful feedback for the next spec, not a review failure.
-6. **Save the scorecard** to `docs/reviews/[spec-slug]-review.md`.
+6. **Save the scorecard** to `docs/reviews/epic-NN-spec-NN-[spec-slug]-review.md`, using the epic and spec numbers from the spec's path (e.g. `docs/specs/epic-05-frames-rotations-and-reference-frames/07-ecef-eci-transform.md` → `docs/reviews/epic-05-spec-07-ecef-eci-transform-review.md`). `docs/reviews/` is flat across all epics, so the epic prefix is required even for a spec's first review — do not drop it.
