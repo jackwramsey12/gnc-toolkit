@@ -33,6 +33,8 @@ add_library(
     src/euler_angles.cpp
     src/euler_conversions.cpp
     src/body_ned.cpp
+    src/geodetic.cpp
+    src/ned_ecef.cpp
 )
 
 target_include_directories(
@@ -234,4 +236,36 @@ target_link_libraries(
 add_test(
     NAME body_ned_test
     COMMAND test_body_ned
+)
+
+add_executable(
+    test_geodetic
+    tests/test_geodetic.cpp
+)
+
+target_link_libraries(
+    test_geodetic
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME geodetic_test
+    COMMAND test_geodetic
+)
+
+add_executable(
+    test_ned_ecef
+    tests/test_ned_ecef.cpp
+)
+
+target_link_libraries(
+    test_ned_ecef
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME ned_ecef_test
+    COMMAND test_ned_ecef
 )
