@@ -38,6 +38,7 @@ add_library(
     src/ecef_eci.cpp
     src/trajectory_target.cpp
     src/apogee_predictor.cpp
+    src/apogee_guidance.cpp
 )
 
 target_include_directories(
@@ -319,4 +320,20 @@ target_link_libraries(
 add_test(
     NAME apogee_predictor_test
     COMMAND test_apogee_predictor
+)
+
+add_executable(
+    test_apogee_guidance
+    tests/test_apogee_guidance.cpp
+)
+
+target_link_libraries(
+    test_apogee_guidance
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME apogee_guidance_test
+    COMMAND test_apogee_guidance
 )
