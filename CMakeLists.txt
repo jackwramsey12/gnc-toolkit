@@ -36,6 +36,7 @@ add_library(
     src/geodetic.cpp
     src/ned_ecef.cpp
     src/ecef_eci.cpp
+    src/trajectory_target.cpp
 )
 
 target_include_directories(
@@ -285,4 +286,20 @@ target_link_libraries(
 add_test(
     NAME ecef_eci_test
     COMMAND test_ecef_eci
+)
+
+add_executable(
+    test_trajectory_target
+    tests/test_trajectory_target.cpp
+)
+
+target_link_libraries(
+    test_trajectory_target
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME trajectory_target_test
+    COMMAND test_trajectory_target
 )
