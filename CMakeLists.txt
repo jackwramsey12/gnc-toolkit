@@ -40,6 +40,7 @@ add_library(
     src/apogee_predictor.cpp
     src/apogee_guidance.cpp
     src/actuator_limit.cpp
+    src/pid_controller.cpp
 )
 
 target_include_directories(
@@ -353,4 +354,20 @@ target_link_libraries(
 add_test(
     NAME actuator_limit_test
     COMMAND test_actuator_limit
+)
+
+add_executable(
+    test_pid_controller
+    tests/test_pid_controller.cpp
+)
+
+target_link_libraries(
+    test_pid_controller
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME pid_controller_test
+    COMMAND test_pid_controller
 )
