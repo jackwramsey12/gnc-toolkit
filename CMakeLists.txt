@@ -39,6 +39,7 @@ add_library(
     src/trajectory_target.cpp
     src/apogee_predictor.cpp
     src/apogee_guidance.cpp
+    src/actuator_limit.cpp
 )
 
 target_include_directories(
@@ -336,4 +337,20 @@ target_link_libraries(
 add_test(
     NAME apogee_guidance_test
     COMMAND test_apogee_guidance
+)
+
+add_executable(
+    test_actuator_limit
+    tests/test_actuator_limit.cpp
+)
+
+target_link_libraries(
+    test_actuator_limit
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME actuator_limit_test
+    COMMAND test_actuator_limit
 )
