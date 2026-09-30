@@ -371,3 +371,19 @@ add_test(
     NAME pid_controller_test
     COMMAND test_pid_controller
 )
+
+add_executable(
+    test_state_space_controller
+    tests/test_state_space_controller.cpp
+)
+
+target_link_libraries(
+    test_state_space_controller
+    PRIVATE
+        gnc
+)
+
+add_test(
+    NAME state_space_controller_test
+    COMMAND test_state_space_controller
+)
