@@ -12,19 +12,21 @@ Establish `gnc::frames`, the toolkit's attitude-representation and coordinate-fr
 Subsystem: gnc::frames
 Namespace path: include/gnc/frames/
 Dependencies: gnc::math fixed-size Vector<3>/Matrix<3,3> primitives (epic-04, Status: Draft, not yet implemented). This epic assumes epic-04's Vector<N>/Matrix<Rows,Cols> API exists as described and is blocked on it landing first, the same coordination stance epic-01 already took on the same dependency.
+
+**Resolved:** epic-04 is implemented — `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` (Eigen-backed aliases in `gnc/math/linalg.hpp`) and `safe_inverse()` now exist, and this epic's specs were built on them.
 ```
 
 ## Specs Table
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Quaternion (attitude representation) | — (external: epic-04 `Vector<3>`) | Draft |
-| 2 | DCM (rotation matrix, attitude representation) | — (external: epic-04 `Vector<3>`, `Matrix<3,3>`) | Draft |
-| 3 | Quaternion ↔ DCM conversion | Spec 1, Spec 2 | Draft |
-| 4 | Euler angles (3-2-1) ↔ Quaternion/DCM conversion | Spec 1, Spec 2, Spec 3 | Draft |
-| 5 | Body ↔ NED local-tangent-plane attitude transform | Spec 2 | Draft |
-| 6 | NED ↔ ECEF (WGS84 geodetic) transform | Spec 2 | Draft |
-| 7 | ECEF ↔ ECI (Earth-rotation) transform | Spec 6 | Draft |
+| 1 | Quaternion (attitude representation) | — (external: epic-04 `Vector<3>`) | Implemented |
+| 2 | DCM (rotation matrix, attitude representation) | — (external: epic-04 `Vector<3>`, `Matrix<3,3>`) | Implemented |
+| 3 | Quaternion ↔ DCM conversion | Spec 1, Spec 2 | Implemented |
+| 4 | Euler angles (3-2-1) ↔ Quaternion/DCM conversion | Spec 1, Spec 2, Spec 3 | Implemented |
+| 5 | Body ↔ NED local-tangent-plane attitude transform | Spec 2 | Implemented |
+| 6 | NED ↔ ECEF (WGS84 geodetic) transform | Spec 2 | Implemented |
+| 7 | ECEF ↔ ECI (Earth-rotation) transform | Spec 6 | Implemented |
 
 Each spec must reach its definition of done using only specs already listed above it — no spec may require changes to a spec that comes before it in this table.
 
@@ -94,7 +96,7 @@ Each spec must reach its definition of done using only specs already listed abov
 
 ## Risks & Open Questions
 
-- Epic-04 (`gnc::math` `Vector<3>`/`Matrix<3,3>`) is Status: Draft and not yet implemented; this entire epic is blocked on it landing first, the same coordination risk epic-01 already flagged against the same dependency.
+- Epic-04 (`gnc::math` `Vector<3>`/`Matrix<3,3>`) is Status: Draft and not yet implemented; this entire epic is blocked on it landing first, the same coordination risk epic-01 already flagged against the same dependency. *(Resolved: epic-04 landed first; no stub or local reimplementation was needed.)*
 - The exact reference-epoch definition for ECI (e.g. a true astronomical epoch like J2000, vs. an arbitrary "t=0 at simulation start") is left to Spec 7 to decide; this epic's collegiate-rocketry scope suggests an arbitrary sim-start epoch may be sufficient rather than true J2000.
 - Quaternion internal component order (scalar-first `[w, x, y, z]` vs. scalar-last `[x, y, z, w]`) is left to Spec 1 to decide, but must be documented clearly since this is a common cross-library inconsistency.
 - `Quaternion::normalize()`'s mutate-in-place vs. return-new-value convention (Spec 1) should match whatever epic-04 spec 1 decides for `Vector<N>::normalize()` (see epic-04's own open question on this) — the two types are unrelated but a reader of both APIs will expect `normalize()` to mean the same thing everywhere in the toolkit.

@@ -12,14 +12,16 @@ Establish a reusable, generic state-estimation engine for `gnc::navigation` that
 Subsystem: gnc::navigation
 Namespace path: include/gnc/navigation/
 Dependencies: gnc::math fixed-size vector/matrix primitives (multiply, transpose, safe_inverse, add, subtract) — not yet implemented. add/subtract are needed for the predict/update equations themselves (e.g. P_pred = F·P·Fᵀ + Q, x_new = x_pred + K·y), not just multiply/transpose/inverse. Per epic-04, gnc::math::Vector<N>/Matrix<Rows,Cols> are Eigen-backed type aliases; this epic must call gnc::math::safe_inverse() specifically (not Eigen's raw, unchecked Matrix::inverse()) wherever it inverts the innovation covariance, since only safe_inverse() provides the checkable std::optional failure signal EDD-3 requires.
+
+**Resolved:** epic-04 is implemented — `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` (Eigen-backed aliases in `gnc/math/linalg.hpp`) and `safe_inverse()` now exist, and this epic's specs were built on them.
 ```
 
 ## Specs Table
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Generic Linear Kalman Filter Core | — | Draft |
-| 2 | Generic Extended Kalman Filter Core | Spec 1 | Draft |
+| 1 | Generic Linear Kalman Filter Core | — | Implemented |
+| 2 | Generic Extended Kalman Filter Core | Spec 1 | Implemented |
 
 Each spec must reach its definition of done using only specs already listed above it — no spec may require changes to a spec that comes after it in this table.
 
@@ -69,7 +71,7 @@ Each spec must reach its definition of done using only specs already listed abov
 
 ## Risks & Open Questions
 
-- The `gnc::math` fixed-size vector/matrix primitives this epic assumes (multiply, transpose, inverse) don't exist yet. Until a math epic supplies a compatible type, these specs may need to stub or locally define minimal support to unblock implementation — a coordination risk if the eventual `gnc::math` API differs from what's assumed here.
+- The `gnc::math` fixed-size vector/matrix primitives this epic assumes (multiply, transpose, inverse) don't exist yet. Until a math epic supplies a compatible type, these specs may need to stub or locally define minimal support to unblock implementation — a coordination risk if the eventual `gnc::math` API differs from what's assumed here. *(Resolved: epic-04 landed first; no stub or local reimplementation was needed.)*
 - `std::function` overhead (type erasure, possible allocation) is accepted for now; revisiting model injection (e.g. templates) may be needed if this library later targets genuinely hard-real-time embedded flight firmware.
 - The specific convergence tolerance and step count for "converges within tolerance" is left for each spec to define concretely; this epic only requires that such a criterion exists and is testable.
 - Whether EKF Jacobians may ever be supplied via finite-difference approximation as a fallback, or must always be user-supplied analytically, is undecided — deferred to spec 2.

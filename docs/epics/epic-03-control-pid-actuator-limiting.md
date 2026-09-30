@@ -12,17 +12,19 @@ Establish the foundation of `gnc::control` for the toolkit's stated collegiate-r
 Subsystem: gnc::control
 Namespace path: include/gnc/control/
 Dependencies: gnc::math fixed-size vector/matrix primitives (multiply, at minimum) for the State-Space Controller spec only — not yet spec'd. Same open dependency already flagged by epic-01 (navigation) and epic-02 (guidance); a future gnc::math epic is responsible for supplying a compatible implementation. PID and Actuator Limiting have no such dependency and use plain double scalars.
+
+**Resolved:** epic-04 is implemented — `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` (Eigen-backed aliases in `gnc/math/linalg.hpp`) and `safe_inverse()` now exist, and this epic's specs were built on them.
 ```
 
 ## Specs Table
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Actuator Limiting | — | Draft |
-| 2 | PID Controller | Spec 1 | Draft |
-| 3 | State-Space Controller | — | Draft |
+| 1 | Actuator Limiting | — | Implemented |
+| 2 | PID Controller | Spec 1 | Implemented |
+| 3 | State-Space Controller | — | Implemented |
 
-Spec 3 has no dependency on specs 1 or 2 within this epic; it depends only on the external, not-yet-built `gnc::math` vector/matrix primitive noted above. It can be implemented in any order relative to specs 1–2 once that primitive exists. No spec may require changes to a spec that comes before it in this table.
+Spec 3 has no dependency on specs 1 or 2 within this epic; it depends only on the external `gnc::math` vector/matrix primitive noted above (since delivered by epic-04). It could be implemented in any order relative to specs 1–2 once that primitive existed. No spec may require changes to a spec that comes before it in this table.
 
 ## Shared Design Decisions
 
@@ -70,7 +72,7 @@ Spec 3 has no dependency on specs 1 or 2 within this epic; it depends only on th
 
 ## Risks & Open Questions
 
-- The `gnc::math` fixed-size vector/matrix primitives spec 3 assumes (state vector, gain matrix, multiply) don't exist yet — same open risk epic-01 and epic-02 already carry. Until a math epic supplies a compatible type, spec 3 may need to stub or locally define minimal support to unblock implementation, or simply remain blocked until that epic lands.
+- The `gnc::math` fixed-size vector/matrix primitives spec 3 assumes (state vector, gain matrix, multiply) don't exist yet — same open risk epic-01 and epic-02 already carry. Until a math epic supplies a compatible type, spec 3 may need to stub or locally define minimal support to unblock implementation, or simply remain blocked until that epic lands. *(Resolved: epic-04 landed first; no stub or local reimplementation was needed.)*
 - The exact anti-windup mechanism (simple integrator clamping vs. back-calculation) is left for spec 2 to decide concretely; EDD-3 only requires that spec 2 uses spec 1's saturation feedback, not which algorithm it uses.
 - Whether Actuator Limiting's "was constrained" signal is a boolean, a signed direction (upper/lower/none), or a numeric margin is left for spec 1 to define concretely — spec 2's anti-windup needs at least direction-of-saturation, which should inform that decision.
 - Rate-of-change limiting was deferred (see Scope Boundary); if a near-term consumer needs it, it may warrant pulling forward into this epic rather than a separate future one — flagged here rather than decided.

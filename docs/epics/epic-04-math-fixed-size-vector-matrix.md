@@ -18,8 +18,8 @@ Dependencies: Eigen3 (header-only C++ template library) — a build-system depen
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Eigen Integration & Fixed-Size Type Aliases | — | Draft |
-| 2 | Safe Inverse | Spec 1 | Draft |
+| 1 | Eigen Integration & Fixed-Size Type Aliases | — | Implemented |
+| 2 | Safe Inverse | Spec 1 | Implemented |
 
 Each spec must reach its definition of done using only specs already listed above it — no spec may require changes to a spec that comes before it in this table.
 

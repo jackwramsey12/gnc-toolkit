@@ -12,15 +12,17 @@ Establish the foundation of `gnc::guidance` for the toolkit's stated collegiate-
 Subsystem: gnc::guidance
 Namespace path: include/gnc/guidance/
 Dependencies: gnc::math fixed-size 3D vector primitives (add, scale, dot, magnitude) — not yet spec'd. This epic assumes such a type exists with the operations its specs need, without pinning down that type's concrete API; the same open dependency epic-01 (navigation) already flagged. A future gnc::math epic is responsible for supplying a compatible implementation.
+
+**Resolved:** epic-04 is implemented — `gnc::math::Vector<N>`/`Matrix<Rows, Cols>` (Eigen-backed aliases in `gnc/math/linalg.hpp`) and `safe_inverse()` now exist, and this epic's specs were built on them.
 ```
 
 ## Specs Table
 
 | # | Spec title | Depends on | Status |
 |---|-----------|------------|--------|
-| 1 | Trajectory Target Type | — | Draft |
-| 2 | Ballistic Apogee Prediction | — | Draft |
-| 3 | Apogee Guidance Decision | Spec 1, Spec 2 | Draft |
+| 1 | Trajectory Target Type | — | Implemented |
+| 2 | Ballistic Apogee Prediction | — | Implemented |
+| 3 | Apogee Guidance Decision | Spec 1, Spec 2 | Implemented |
 
 Specs 1 and 2 are independent of each other and can be built/tested in either order. Spec 3 depends on both. No spec may require changes to a spec that comes before it in this table — see EDD-4.
 
@@ -75,7 +77,7 @@ Specs 1 and 2 are independent of each other and can be built/tested in either or
 
 ## Risks & Open Questions
 
-- The `gnc::math` 3D vector primitives this epic assumes (add, scale, dot, magnitude) don't exist yet — same open risk epic-01 already carries. Until a math epic supplies a compatible type, both epics may need to stub or locally define minimal support to unblock implementation.
+- The `gnc::math` 3D vector primitives this epic assumes (add, scale, dot, magnitude) don't exist yet — same open risk epic-01 already carries. Until a math epic supplies a compatible type, both epics may need to stub or locally define minimal support to unblock implementation. *(Resolved: epic-04 landed first; no stub or local reimplementation was needed.)*
 - Whether `TrajectoryTarget` needs a target velocity in addition to target position for v1, given spec 3 only consumes the altitude component — left for spec 1 to decide concretely.
 - Exact guidance command representation (simple enum vs. a richer struct with margin/confidence) is left for spec 3 to define concretely.
 - `std::function` overhead for the deceleration-model callback is accepted for now, matching epic-01's EDD-1 risk note; revisit if this ever targets genuinely hard-real-time embedded firmware.

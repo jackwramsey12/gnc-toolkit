@@ -13,44 +13,55 @@ This library aims to:
 
 ## Current Status
 
-The repository currently includes an initial CMake-based project structure with a small math utility implementation:
+All five initial epics (`docs/epics/`) are implemented, with every spec reviewed and covered by a CTest target. The toolkit currently provides:
 
-- `gnc::math::clamp` for bounding values to a specified range
-- example usage and test scaffolding
+| Namespace | Headers | Capabilities |
+|---|---|---|
+| `gnc::math` | `clamp.hpp`, `linalg.hpp`, `safe_inverse.hpp` | `clamp`; Eigen-backed fixed-size `Vector<N>` / `Matrix<Rows, Cols>` aliases; `safe_inverse` (checked inverse returning `std::optional`) |
+| `gnc::frames` | `quaternion.hpp`, `dcm.hpp`, `quaternion_dcm.hpp`, `euler_angles.hpp`, `euler_conversions.hpp`, `body_ned.hpp`, `geodetic.hpp`, `ned_ecef.hpp`, `ecef_eci.hpp` | `Quaternion` and `DCM` attitude representations and conversions; 3-2-1 `EulerAngles` ↔ quaternion/DCM (gimbal lock signaled via `std::nullopt`); `BodyNedAttitude`; WGS84 `GeodeticPosition` ↔ ECEF; `NedEcefFrame`; simplified Earth-rotation `EcefEciFrame` |
+| `gnc::navigation` | `kalman_filter.hpp`, `extended_kalman_filter.hpp` | Generic fixed-size linear `KalmanFilter<StateDim, MeasDim>` and `ExtendedKalmanFilter<StateDim, MeasDim>` with `std::function`-injected models |
+| `gnc::guidance` | `trajectory_target.hpp`, `apogee_predictor.hpp`, `apogee_guidance.hpp` | `TrajectoryTarget`; ballistic `predict_apogee` with a pluggable deceleration model; `decide_apogee_guidance` deploy/hold decision with signed altitude margin |
+| `gnc::control` | `actuator_limit.hpp`, `pid_controller.hpp`, `state_space_controller.hpp` | `limit_actuator` saturation with constraint direction; `PidController` with saturation-aware anti-windup; `control_law` state feedback (`u = -Kx`) |
 
-The project is still in its early stages and is intended to expand over time.
+Fallible operations across all subsystems return `std::optional<T>` rather than asserting or throwing. Eigen 3.4.0 is the only external dependency and is fetched automatically by CMake.
 
-## Intended Project Structure
+Design rationale lives alongside the code:
 
-The long-term organization is expected to follow a modular layout similar to:
+- `docs/epics/` — one overview per subsystem (see `docs/epics/README.md` for the index)
+- `docs/specs/` — per-unit technical specifications
+- `docs/decisions/` — implementation decision logs
+- `docs/reviews/` — scored reviews of each implementation against its spec
+- `docs/references.md` — math sources backing the epics
+
+## Project Structure
 
 ```text
 gnc-toolkit
 ├── gnc::math
-│   └── GNC-specific mathematical utilities
+│   ├── clamp
+│   ├── fixed-size Vector / Matrix (Eigen)
+│   └── safe_inverse
 ├── gnc::frames
-│   ├── reference frames
-│   ├── coordinate transformations
-│   └── rotations
+│   ├── Quaternion, DCM, Euler angles (3-2-1) and conversions
+│   ├── Body ↔ NED attitude
+│   ├── NED ↔ ECEF (WGS84 geodetic)
+│   └── ECEF ↔ ECI (Earth rotation)
 ├── gnc::navigation
-│   ├── filters
-│   ├── state estimation
-│   ├── attitude estimation
-│   └── sensor fusion
+│   ├── linear Kalman filter
+│   └── extended Kalman filter
 ├── gnc::guidance
 │   ├── trajectory targets
-│   ├── apogee guidance
-│   └── future trajectory algorithms
+│   ├── ballistic apogee prediction
+│   └── apogee guidance decision
 └── gnc::control
-    ├── PID
-    ├── state-space controllers
     ├── actuator limiting
-    └── future LQR
+    ├── PID
+    └── state-space control law
 ```
 
 ## Building and Running
 
-The project uses CMake.
+The project uses CMake and requires a C++17 compiler. The first configure downloads Eigen via `FetchContent`.
 
 ```sh
 cmake -S . -B build
@@ -72,21 +83,33 @@ ctest --test-dir build
 ## Example Usage
 
 ```cpp
-#include "gnc/math/clamp.hpp"
+#include "gnc/control/actuator_limit.hpp"
+#include "gnc/control/state_space_controller.hpp"
+#include "gnc/math/linalg.hpp"
 
-double limited = gnc::math::clamp(1.5, -1.0, 1.0);
+gnc::math::Matrix<1, 2> K;
+K << 2.0, 0.5;
+
+gnc::math::Vector<2> x;
+x << 0.3, -0.1;
+
+// u = -Kx; std::nullopt if K or x contains a non-finite value
+if (auto u = gnc::control::control_law(K, x)) {
+    // Saturate the command to actuator bounds and see which bound (if any) was hit
+    if (auto limited = gnc::control::limit_actuator((*u)(0), -1.0, 1.0)) {
+        double command = limited->output;
+    }
+}
 ```
 
 ## Roadmap
 
-Planned areas of development include:
+With the initial epics complete, likely next areas of development include:
 
-- mathematical utilities for common GNC operations
-- coordinate frames and rotation helpers
-- navigation and state estimation algorithms
-- guidance and trajectory generation
-- control methods such as PID and state-space approaches
-- additional examples and tests
+- drag-inclusive apogee prediction (plugging into `predict_apogee`'s deceleration-model callback)
+- attitude estimation and sensor fusion built on the Kalman filter cores and `gnc::frames`
+- gain design for the state-space controller (e.g. LQR)
+- additional examples beyond `examples/basic_usage.cpp`
 - longer-term, possible extension toward orbital-mechanics-grade guidance and frames (e.g. non-constant gravity, high-precision ECI, burn/ascent guidance) — not currently in scope; see `docs/epics/epic-02-guidance-apogee-targeting.md`'s Risks & Open Questions for what that would take
 
 This repository is a work in progress, and the API and module layout may evolve as the toolkit matures.

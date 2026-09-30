@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-gnc-toolkit is a C++17 library for guidance, navigation, and control (GNC) math utilities, built with CMake. It is currently a minimal skeleton (a single `clamp` function) — expect the API surface to grow under `include/gnc/`.
+gnc-toolkit is a C++17 library for guidance, navigation, and control (GNC) math utilities, built with CMake. It spans five subsystems — `gnc::math`, `gnc::frames`, `gnc::navigation`, `gnc::guidance`, and `gnc::control` — each delivered by an epic under `docs/epics/`. All specs in epics 01–05 are implemented; see `docs/epics/README.md` for the index.
 
 ## Build, test, and run
 
@@ -25,15 +25,16 @@ cd build && ctest
 
 There is no separate lint/format step configured in this repo.
 
-`gnc::math`'s fixed-size vector/matrix types (`Vector<N>`, `Matrix<Rows, Cols>`)
-are planned to be built on Eigen (see `docs/epics/epic-04-math-fixed-size-vector-matrix.md`),
-vendored via CMake `FetchContent` — the toolkit's first external dependency.
-Once that lands, the first `cmake -S . -B build` invocation will download
-Eigen; this is expected and not a sign of a broken build.
+`gnc::math`'s fixed-size vector/matrix types (`Vector<N>`, `Matrix<Rows, Cols>`,
+in `include/gnc/math/linalg.hpp`) are aliases over Eigen 3.4.0 (see
+`docs/epics/epic-04-math-fixed-size-vector-matrix.md`), vendored via CMake
+`FetchContent` — the toolkit's only external dependency. The first
+`cmake -S . -B build` invocation downloads Eigen; this is expected and not a
+sign of a broken build.
 
 ## Architecture
 
-- `include/gnc/` — public headers, organized by subsystem (currently just `math/`). Consumers include headers as `gnc/math/<name>.hpp`.
+- `include/gnc/` — public headers, organized by subsystem (`math/`, `frames/`, `navigation/`, `guidance/`, `control/`). Consumers include headers as `gnc/math/<name>.hpp`.
 - `src/` — implementation files, one per header, compiled into the static library target `gnc`.
 - `examples/` — standalone executables demonstrating library usage; each is added as its own CMake executable target linked against `gnc`.
 - `tests/` — one test executable per unit under test, using plain `assert()` (no test framework dependency). Each test file is registered as both a CMake executable target and a CTest test (`add_test`) in `CMakeLists.txt`.
