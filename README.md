@@ -23,7 +23,7 @@ All five initial epics (`docs/epics/`) are implemented, with every spec reviewed
 | `gnc::guidance` | `trajectory_target.hpp`, `apogee_predictor.hpp`, `apogee_guidance.hpp` | `TrajectoryTarget`; ballistic `predict_apogee` with a pluggable deceleration model; `decide_apogee_guidance` deploy/hold decision with signed altitude margin |
 | `gnc::control` | `actuator_limit.hpp`, `pid_controller.hpp`, `state_space_controller.hpp` | `limit_actuator` saturation with constraint direction; `PidController` with saturation-aware anti-windup; `control_law` state feedback (`u = -Kx`) |
 
-Fallible operations across all subsystems return `std::optional<T>` rather than asserting or throwing. Eigen 3.4.0 is the only external dependency and is fetched automatically by CMake.
+Fallible operations across all subsystems return `std::optional<T>` rather than asserting or throwing. Eigen 3.4 is the only external dependency; CMake uses an installed copy if there is one and downloads it otherwise.
 
 Design rationale lives alongside the code:
 
@@ -61,7 +61,7 @@ gnc-toolkit
 
 ## Building and Running
 
-The project uses CMake and requires a C++17 compiler. The first configure downloads Eigen via `FetchContent`.
+The project uses CMake and requires a C++17 compiler. An installed Eigen (3.4 or a later 3.x) is used if CMake can find it; otherwise the first configure downloads Eigen 3.4.0 via `FetchContent`.
 
 ```sh
 cmake -S . -B build
@@ -79,6 +79,35 @@ Tests:
 ```sh
 ctest --test-dir build
 ```
+
+## Using in Another CMake Project
+
+Link against `gnc::toolkit`; include directories, Eigen, and the C++17 requirement come with it.
+
+With a local copy or git submodule:
+
+```cmake
+add_subdirectory(external/gnc-toolkit)
+target_link_libraries(my_application PRIVATE gnc::toolkit)
+```
+
+With `FetchContent`:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    gnc_toolkit
+    GIT_REPOSITORY <repository-url>
+    GIT_TAG <tag-or-commit>
+)
+FetchContent_MakeAvailable(gnc_toolkit)
+target_link_libraries(my_application PRIVATE gnc::toolkit)
+```
+
+| Option | Standalone default | Subproject default |
+|---|---|---|
+| `GNC_BUILD_TESTS` | `ON` | `OFF` |
+| `GNC_BUILD_EXAMPLES` | `ON` | `OFF` |
 
 ## Example Usage
 

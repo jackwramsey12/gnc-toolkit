@@ -1,0 +1,31 @@
+# Keep test binaries at the root of the build tree (e.g. ./build/test_clamp).
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR})
+
+# gnc_add_test(<name>) builds test_<name>.cpp as test_<name> and registers it
+# with CTest as <name>_test.
+function(gnc_add_test name)
+    add_executable(test_${name} test_${name}.cpp)
+    target_link_libraries(test_${name} PRIVATE gnc::toolkit)
+    add_test(NAME ${name}_test COMMAND test_${name})
+endfunction()
+
+gnc_add_test(clamp)
+gnc_add_test(linalg)
+gnc_add_test(safe_inverse)
+gnc_add_test(kalman_filter)
+gnc_add_test(extended_kalman_filter)
+gnc_add_test(quaternion)
+gnc_add_test(dcm)
+gnc_add_test(quaternion_dcm)
+gnc_add_test(euler_angles)
+gnc_add_test(euler_conversions)
+gnc_add_test(body_ned)
+gnc_add_test(geodetic)
+gnc_add_test(ned_ecef)
+gnc_add_test(ecef_eci)
+gnc_add_test(trajectory_target)
+gnc_add_test(apogee_predictor)
+gnc_add_test(apogee_guidance)
+gnc_add_test(actuator_limit)
+gnc_add_test(pid_controller)
+gnc_add_test(state_space_controller)
